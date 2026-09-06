@@ -31,3 +31,9 @@
 ### Added
 
 - Added an optional onUserEarnedReward callback for Rewarded Ads.
+
+## 1.0.5
+
+### Changed
+
+- Updated dependency google_mobile_ads to version ">=9.0.0 <10.0.0".
