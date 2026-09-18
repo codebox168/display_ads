@@ -141,15 +141,33 @@ class GoogleAdsService {
     );
   }
 
-  loadInterstitialAds({VoidCallback? beforeStart, int gapInSecond = 0}) {
-    if (DateTime.now().millisecondsSinceEpoch - _lastShowInterstitialAds >
-        (gapInSecond * 1000)) {
-      if (beforeStart != null) {
-        beforeStart();
-      }
-      _interstitialAd?.show();
-      _lastShowInterstitialAds = DateTime.now().millisecondsSinceEpoch;
+  /// Returns a handle for the loaded interstitial ad, or `null` when no ad is
+  /// currently loaded.
+  InterstitialAdHandle? _createInterstitialHandle() {
+    final ad = _interstitialAd;
+    if (ad == null) {
+      return null;
     }
+    return _GoogleInterstitialAdHandle(ad);
+  }
+
+  loadInterstitialAds({
+    VoidCallback? beforeStart,
+    VoidCallback? afterEnd,
+    int gapInSecond = 0,
+  }) {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    if (now - _lastShowInterstitialAds <= (gapInSecond * 1000)) {
+      return;
+    }
+    _lastShowInterstitialAds = now;
+
+    InterstitialAdRequestRunner.runRequest(
+      handle: _createInterstitialHandle(),
+      onStart: beforeStart,
+      onEnd: afterEnd,
+      onReload: _loadInterstitialAd,
+    );
   }
 
   //============================
@@ -259,4 +277,90 @@ class GoogleAdsService {
   }
 
   BannerAd? get bannerAd => _bannerAd;
+}
+
+/// Minimal seam over a loaded interstitial ad so the request/start/end pairing
+/// contract can be tested without the Google Mobile Ads SDK.
+abstract class InterstitialAdHandle {
+  /// Shows the loaded ad.
+  Future<void> show();
+
+  /// Frees the underlying ad resources.
+  void dispose();
+
+  /// Invoked when the ad is dismissed.
+  set onDismissed(VoidCallback? callback);
+
+  /// Invoked when the ad fails to show.
+  set onFailedToShow(void Function(Object error)? callback);
+}
+
+/// Adapts the real interstitial ad to [InterstitialAdHandle].
+class _GoogleInterstitialAdHandle implements InterstitialAdHandle {
+  _GoogleInterstitialAdHandle(this._ad) {
+    _ad.fullScreenContentCallback = FullScreenContentCallback(
+      onAdShowedFullScreenContent: (ad) {},
+      onAdImpression: (ad) {},
+      onAdFailedToShowFullScreenContent: (ad, err) =>
+          _onFailedToShow?.call(err),
+      onAdDismissedFullScreenContent: (ad) => _onDismissed?.call(),
+      onAdClicked: (ad) {},
+    );
+  }
+
+  final InterstitialAd _ad;
+  VoidCallback? _onDismissed;
+  void Function(Object error)? _onFailedToShow;
+
+  @override
+  Future<void> show() => _ad.show();
+
+  @override
+  void dispose() => _ad.dispose();
+
+  @override
+  set onDismissed(VoidCallback? callback) => _onDismissed = callback;
+
+  @override
+  set onFailedToShow(void Function(Object error)? callback) =>
+      _onFailedToShow = callback;
+}
+
+/// Runs one interstitial request, guaranteeing the start/end callbacks pair
+/// exactly once for every request that actually starts.
+abstract final class InterstitialAdRequestRunner {
+  static void runRequest({
+    required InterstitialAdHandle? handle,
+    VoidCallback? onStart,
+    VoidCallback? onEnd,
+    VoidCallback? onReload,
+  }) {
+    if (handle == null) {
+      return;
+    }
+
+    VoidCallback? pendingEnd = onEnd;
+    void release() {
+      final callback = pendingEnd;
+      pendingEnd = null;
+      callback?.call();
+    }
+
+    handle.onDismissed = () {
+      handle.dispose();
+      release();
+      onReload?.call();
+    };
+    handle.onFailedToShow = (Object _) {
+      handle.dispose();
+      release();
+    };
+
+    onStart?.call();
+
+    Future.sync(handle.show).catchError((Object _) {
+      handle.dispose();
+      release();
+    });
+  }
 }

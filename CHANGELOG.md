@@ -37,3 +37,14 @@
 ### Changed
 
 - Updated dependency google_mobile_ads to version ">=9.0.0 <10.0.0".
+
+## 1.0.6
+
+### Fixed
+
+- Interstitial ads no longer call `beforeStart` when no ad is loaded, so the start callback can no longer leak without an ad on screen.
+- Added an optional `afterEnd` callback for interstitial ads, invoked exactly once when the ad is dismissed, fails to show, or `show()` throws, so every started request is released.
+
+### Added
+
+- First unit test suite for the interstitial start/end pairing contract (`test/google_ads_service_test.dart`).
