@@ -6,6 +6,7 @@
 .DS_Store
 .atom/
 .buildlog/
+.build
 .history
 .svn/
 migrate_working_dir/
@@ -30,6 +31,17 @@ migrate_working_dir/
 build/
 .flutter-plugins
 .flutter-plugins*
+
+# Generated platform files. Machine-specific (absolute paths, SDK versions)
+# and recreated by `flutter pub get` / build.
+/android/local.properties
+/android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
+/ios/Flutter/Generated.xcconfig
+/ios/Flutter/flutter_export_environment.sh
+/ios/Flutter/ephemeral/
+/ios/Runner/GeneratedPluginRegistrant.*
+/macos/Flutter/GeneratedPluginRegistrant.swift
+/macos/Flutter/ephemeral/
 
 #secret
 lib/src/constants
