@@ -5,6 +5,10 @@ analyzer:
     - ios/**
     - macos/**
     - linux/**
+    # `pana` analyzes the package root with `--no-example`, so `example/`'s own
+    # dependencies are never resolved. Excluding it here keeps the scored
+    # analysis deterministic; lint the example from its own directory instead.
+    - example/**
 include: package:flutter_lints/flutter.yaml
 
 # Additional information about this file can be found at
