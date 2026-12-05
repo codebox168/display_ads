@@ -48,3 +48,13 @@
 ### Added
 
 - First unit test suite for the interstitial start/end pairing contract (`test/google_ads_service_test.dart`).
+
+## 1.0.7
+
+### Changed
+
+- The package no longer imports `package:flutter/material.dart`. Only `VoidCallback`, `Widget` and `SizedBox` were used, so it now imports `package:flutter/widgets.dart` instead.
+- No public API change and no consumer action required. This clears the `deprecated_member_use` warning raised by Flutter 3.47+ and keeps the Flutter SDK constraint at `>=1.17.0`; the package deliberately does not depend on `material_ui`.
+- Added explicit `void` return types to `loadAppOpenAds`, `loadInterstitialAds` and `loadRewardedAds` in `GoogleAdsService`.
+- The example app now uses `package:material_ui`, and its widget test no longer exercises the stale counter template.
+

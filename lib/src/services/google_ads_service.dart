@@ -84,7 +84,7 @@ class GoogleAdsService {
     );
   }
 
-  loadAppOpenAds({VoidCallback? beforeStart, int gapInSecond = 0}) {
+  void loadAppOpenAds({VoidCallback? beforeStart, int gapInSecond = 0}) {
     if (DateTime.now().millisecondsSinceEpoch - _lastShowAppOpenAds >
         (gapInSecond * 1000)) {
       if (beforeStart != null) {
@@ -151,7 +151,7 @@ class GoogleAdsService {
     return _GoogleInterstitialAdHandle(ad);
   }
 
-  loadInterstitialAds({
+  void loadInterstitialAds({
     VoidCallback? beforeStart,
     VoidCallback? afterEnd,
     int gapInSecond = 0,
@@ -216,7 +216,7 @@ class GoogleAdsService {
     );
   }
 
-  loadRewardedAds({
+  void loadRewardedAds({
     VoidCallback? beforeStart,
     int gapInSecond = 0,
     VoidCallback? onUserEarnedReward,

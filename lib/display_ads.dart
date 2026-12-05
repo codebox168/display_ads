@@ -4,7 +4,7 @@
 library;
 
 import 'package:display_ads/src/services/google_ads_service.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 class DisplayAds {
